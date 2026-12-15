@@ -1,0 +1,61 @@
+name: Day 2 - Multi Job Workflow
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+env:
+  PROJECT_NAME: Python Backend Application
+  PYTHON_VERSION: "3.12"
+
+jobs:
+
+  code-check:
+    name: Code Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Display project information
+        run: |
+          echo "Project: $PROJECT_NAME"
+          echo "Code validation started"
+
+      - name: Check Linux version
+        run: uname -a
+
+      - name: Check Python version
+        run: python3 --version
+
+  python-execution:
+    name: Python Application Execution
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Execute application
+        run: python app.py
+
+  final-report:
+    name: Final Workflow Report
+    runs-on: ubuntu-latest
+
+    needs:
+      - code-check
+      - python-execution
+
+    steps:
+      - name: Display completion message
+        run: |
+          echo "All previous jobs completed successfully"
+          echo "Project: $PROJECT_NAME"
+          echo "Day 2 workflow completed"
